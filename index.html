@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>周哈里窗 · 56 個特質自我介紹產生器</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            background-color: #FFFFFF;
+            color: #22201E;
+        }
+        .font-serif-title {
+            font-family: 'Noto Serif TC', serif;
+        }
+        /* 手繪鋼筆線條卡片與不規則圓角 */
+        .sketch-card {
+            background-color: #FFFFFF;
+            border: 1.8px solid #22201E;
+            border-radius: 14px 18px 15px 17px / 17px 14px 18px 15px;
+            box-shadow: 3px 3px 0px #22201E;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease, opacity 0.15s ease;
+        }
+        .trait-card {
+            background-color: #FFFFFF;
+            border: 1.5px solid #22201E;
+            border-radius: 12px 15px 13px 14px / 14px 12px 15px 13px;
+            box-shadow: 2px 2px 0px #22201E;
+            transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease, opacity 0.15s ease;
+            cursor: pointer;
+            user-select: none;
+        }
+        .trait-card:hover:not(.card-disabled) {
+            transform: translate(-1px, -1px);
+            box-shadow: 3.5px 3.5px 0px #22201E;
+            background-color: #FAFAFA;
+        }
+        .trait-card.card-selected {
+            border-width: 2.2px;
+            box-shadow: 3px 3px 0px #22201E;
+            transform: translate(-1px, -1px);
+        }
+        .trait-card.card-disabled {
+            opacity: 0.36;
+            cursor: not-allowed;
+            box-shadow: none;
+            background-color: #FFFFFF;
+        }
+        .sketch-btn {
+            border: 1.8px solid #22201E;
+            border-radius: 12px 15px 13px 14px / 14px 12px 15px 13px;
+            box-shadow: 2.5px 2.5px 0px #22201E;
+            transition: all 0.12s ease;
+        }
+        .sketch-btn:hover:not(:disabled) {
+            transform: translate(-1px, -1px);
+            box-shadow: 3.5px 3.5px 0px #22201E;
+        }
+        .sketch-btn:active:not(:disabled) {
+            transform: translate(1.5px, 1.5px);
+            box-shadow: 1px 1px 0px #22201E;
+        }
+        .sketch-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+        .sketch-input {
+            background-color: #FFFFFF;
+            border: 1.5px solid #22201E;
+            border-radius: 10px 13px 11px 12px / 12px 10px 13px 11px;
+        }
+        .sketch-input:focus {
+            outline: none;
+            box-shadow: 2.5px 2.5px 0px #22201E;
+        }
+        /* 自訂細緻捲軸 */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D4D4D8;
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #A1A1AA;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-white text-[#22201E] antialiased selection:bg-[#F2E2BA]">
+
+    <!-- 頂部通知小提示（取代 alert） -->
+    <div id="toastBox" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200">
+        <div class="bg-[#22201E] text-white text-xs sm:text-sm font-medium px-4 py-2 rounded-full shadow-lg flex items-center gap-2">
+            <span id="toastMsg">提示訊息</span>
+        </div>
+    </div>
+
+    <!-- 頁首標題區 -->
+    <header class="max-w-[1440px] mx-auto px-3 sm:px-5 pt-3 sm:pt-4 pb-2">
+        <div class="sketch-card px-4 py-3 bg-white flex flex-col md:flex-row md:items-center md:justify-between gap-2.5">
+            <div class="flex items-center gap-3">
+                <!-- 手繪小窗戶與火柴人插圖 -->
+                <svg class="w-10 h-10 shrink-0" viewBox="0 0 48 48" fill="none" stroke="#22201E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="6" y="7" width="36" height="34" rx="4" fill="#FFFFFF"/>
+                    <line x1="24" y1="7" x2="24" y2="41"/>
+                    <line x1="6" y1="24" x2="42" y2="24"/>
+                    <circle cx="15" cy="14" r="2.5" fill="#F2E2BA"/>
+                    <path d="M15 16.5v4.5M12.5 18.5h5"/>
+                    <path d="M31 15l2.5 2.5 4.5-4.5" stroke-width="2.2"/>
+                    <circle cx="15" cy="31" r="2" fill="#D8E2DC"/>
+                    <circle cx="33" cy="32" r="2.5" fill="#D6E2E9"/>
+                </svg>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h1 class="font-serif-title text-lg sm:text-xl font-black tracking-wide text-[#22201E]">
+                            周哈里窗 · 56 個特質探索與自我介紹
+                        </h1>
+                        <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-white border border-[#22201E]/40 text-[#4A4640]">
+                            3～6 年級探索工作台
+                        </span>
+                    </div>
+                    <p class="text-xs sm:text-[13px] text-[#524E48] mt-0.5">
+                        步驟 ① 挑選 <strong>3～5 個</strong>最像你的火柴人特質 → 步驟 ② 填入關於你的小名詞 → 步驟 ③ 生成 <strong>30 字自我介紹與專屬火柴人圖卡</strong>！
+                    </p>
+                </div>
+            </div>
+
+            <!-- 選取進度指示器 -->
+            <div class="flex items-center gap-2.5 self-start md:self-center shrink-0">
+                <div id="selectionCounter" class="px-3 py-1.5 rounded-xl border-[1.5px] border-[#22201E] bg-white text-xs sm:text-sm font-bold flex items-center gap-2">
+                    <span>已選特質：<strong id="selectedCountNum" class="text-base">0</strong> / 5 個</span>
+                    <span id="selectionHintBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-[#F2E2BA] text-[#22201E]">至少選 3 個</span>
+                </div>
+                <button id="resetTraitsBtn" type="button" class="text-xs font-semibold px-2.5 py-1.5 rounded-xl border border-[#22201E]/50 hover:border-[#22201E] bg-white text-[#4A4640] hover:text-[#22201E] transition">
+                    重選
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主內容區：左側 56 個特質卡片庫 + 右側個人名詞與 AI 自我介紹生成 -->
+    <main class="max-w-[1440px] mx-auto px-3 sm:px-5 pb-6 pt-1 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+        <!-- 左側（8 欄）：56 個周哈里窗形容詞 + 火柴人插圖與白話說明 -->
+        <section class="lg:col-span-8 flex flex-col gap-2.5">
+            <!-- 篩選與搜尋工具列 -->
+            <div class="bg-white border-[1.5px] border-[#22201E] rounded-2xl p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <!-- 分類篩選按鈕 -->
+                <div class="flex flex-wrap items-center gap-1.5" id="categoryFilters">
+                    <button type="button" data-cat="all" class="cat-btn active text-xs font-bold px-2.5 py-1 rounded-lg border border-[#22201E] bg-[#22201E] text-white transition">
+                        全部 (56)
+                    </button>
+                    <button type="button" data-cat="warm" class="cat-btn text-xs font-bold px-2.5 py-1 rounded-lg border border-[#22201E]/40 bg-[#F4D8CD]/75 text-[#22201E] hover:border-[#22201E] transition">
+                        溫暖友善 (14)
+                    </button>
+                    <button type="button" data-cat="bold" class="cat-btn text-xs font-bold px-2.5 py-1 rounded-lg border border-[#22201E]/40 bg-[#F2E2BA]/75 text-[#22201E] hover:border-[#22201E] transition">
+                        勇敢活力 (14)
+                    </button>
+                    <button type="button" data-cat="smart" class="cat-btn text-xs font-bold px-2.5 py-1 rounded-lg border border-[#22201E]/40 bg-[#D6E2E9]/75 text-[#22201E] hover:border-[#22201E] transition">
+                        聰明思考 (14)
+                    </button>
+                    <button type="button" data-cat="steady" class="cat-btn text-xs font-bold px-2.5 py-1 rounded-lg border border-[#22201E]/40 bg-[#D8E2DC]/75 text-[#22201E] hover:border-[#22201E] transition">
+                        穩重貼心 (14)
+                    </button>
+                </div>
+
+                <!-- 關鍵字搜尋 -->
+                <div class="relative w-full sm:w-48">
+                    <input
+                        id="searchInput"
+                        type="text"
+                        placeholder="搜尋特質或意思..."
+                        class="sketch-input w-full pl-3 pr-7 py-1 text-xs text-[#22201E] placeholder:text-stone-400"
+                    />
+                    <button id="clearSearchBtn" type="button" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-xs text-stone-500 hover:text-[#22201E]">✕</button>
+                </div>
+            </div>
+
+            <!-- 56 個特質卡片網格 -->
+            <div id="gridContainer" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5">
+                <!-- 由 JavaScript 動態渲染 56 張含專屬火柴人 SVG 的卡片 -->
+            </div>
+        </section>
+
+        <!-- 右側（4 欄）：步驟 1 已選特質 + 步驟 2 個人名詞 + 步驟 3 AI 自我介紹 -->
+        <aside class="lg:col-span-4 lg:sticky lg:top-3 flex flex-col gap-3">
+
+            <!-- 步驟 1 摘要：已挑選的 3~5 個特質 -->
+            <div class="sketch-card p-3.5 bg-white">
+                <div class="flex items-center justify-between pb-1.5 border-b border-dashed border-stone-300">
+                    <div class="flex items-center gap-2">
+                        <span class="w-5 h-5 rounded-full bg-[#22201E] text-white text-xs font-bold flex items-center justify-center">1</span>
+                        <h2 class="font-serif-title font-black text-base text-[#22201E]">已選特質（3～5 個）</h2>
+                    </div>
+                    <span class="text-[11px] text-stone-500">點擊標籤可取消</span>
+                </div>
+                <div id="selectedTraitsChips" class="mt-2.5 min-h-[38px] flex flex-wrap items-center gap-1.5">
+                    <span class="text-xs text-stone-400 italic">尚未選擇，請從左側點擊 3～5 張火柴人卡片…</span>
+                </div>
+            </div>
+
+            <!-- 步驟 2：關於我的小線索（個人名詞輸入） -->
+            <div class="sketch-card p-3.5 bg-white flex flex-col gap-2.5">
+                <div class="flex items-center gap-2 pb-1.5 border-b border-dashed border-stone-300">
+                    <span class="w-5 h-5 rounded-full bg-[#22201E] text-white text-xs font-bold flex items-center justify-center">2</span>
+                    <h2 class="font-serif-title font-black text-base text-[#22201E]">加上關於我的名詞</h2>
+                </div>
+
+                <!-- 基本稱呼／身分 -->
+                <div>
+                    <label for="identityInput" class="block text-xs font-bold text-[#3F3C37] mb-1">
+                        我的基本稱呼或身分（選填）
+                    </label>
+                    <input
+                        id="identityInput"
+                        type="text"
+                        placeholder="例如：男生、女生、五年級學生、愛發問的小孩"
+                        class="sketch-input w-full px-3 py-1.5 text-xs sm:text-sm"
+                    />
+                    <!-- 快速點選身分標籤 -->
+                    <div class="flex flex-wrap gap-1 mt-1.5">
+                        <button type="button" data-idval="男生" class="quick-id text-[11px] font-medium px-2 py-0.5 rounded-full bg-white border border-[#22201E]/40 hover:border-[#22201E] transition">+ 男生</button>
+                        <button type="button" data-idval="女生" class="quick-id text-[11px] font-medium px-2 py-0.5 rounded-full bg-white border border-[#22201E]/40 hover:border-[#22201E] transition">+ 女生</button>
+                        <button type="button" data-idval="四年級學生" class="quick-id text-[11px] font-medium px-2 py-0.5 rounded-full bg-white border border-[#22201E]/40 hover:border-[#22201E] transition">+ 四年級學生</button>
+                        <button type="button" data-idval="五年級學生" class="quick-id text-[11px] font-medium px-2 py-0.5 rounded-full bg-white border border-[#22201E]/40 hover:border-[#22201E] transition">+ 五年級學生</button>
+                        <button type="button" data-idval="六年級學生" class="quick-id text-[11px] font-medium px-2 py-0.5 rounded-full bg-white border border-[#22201E]/40 hover:border-[#22201E] transition">+ 六年級學生</button>
+                    </div>
+                </div>
+
+                <!-- 喜歡的事物或個人名詞 -->
+                <div>
+                    <label for="nounInput" class="block text-xs font-bold text-[#3F3C37] mb-1">
+                        喜歡的事物／個人名詞（可新增多個）
+                    </label>
+                    <div class="flex gap-1.5">
+                        <input
+                            id="nounInput"
+                            type="text"
+                            placeholder="輸入如：餅乾、樂高、推理小說..."
+                            class="sketch-input flex-1 px-3 py-1.5 text-xs sm:text-sm"
+                        />
+                        <button id="addNounBtn" type="button" class="sketch-btn px-3 py-1.5 bg-[#D8E2DC] text-xs font-bold text-[#22201E] shrink-0">
+                            新增
+                        </button>
+                    </div>
+
+                    <!-- 靈感名詞快速點選 -->
+                    <div class="flex flex-wrap gap-1 mt-1.5" id="nounPresets">
+                        <button type="button" data-noun="戴眼鏡" class="preset-noun text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#D6E2E9]/70 border border-[#22201E]/35 hover:border-[#22201E] transition">+ 戴眼鏡</button>
+                        <button type="button" data-noun="餅乾" class="preset-noun text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#F2E2BA]/70 border border-[#22201E]/35 hover:border-[#22201E] transition">+ 餅乾</button>
+                        <button type="button" data-noun="樂高" class="preset-noun text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#D6E2E9]/70 border border-[#22201E]/35 hover:border-[#22201E] transition">+ 樂高</button>
+                        <button type="button" data-noun="畫畫" class="preset-noun text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#F4D8CD]/70 border border-[#22201E]/35 hover:border-[#22201E] transition">+ 畫畫</button>
+                        <button type="button" data-noun="貓咪" class="preset-noun text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#D8E2DC]/70 border border-[#22201E]/35 hover:border-[#22201E] transition">+ 貓咪</button>
+                        <button type="button" data-noun="推理小說" class="preset-noun text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#F4D8CD]/70 border border-[#22201E]/35 hover:border-[#22201E] transition">+ 推理小說</button>
+                        <button type="button" data-noun="運動" class="preset-noun text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#D8E2DC]/70 border border-[#22201E]/35 hover:border-[#22201E] transition">+ 運動</button>
+                    </div>
+
+                    <!-- 已加入的名詞標籤列 -->
+                    <div id="selectedNounsList" class="mt-2 flex flex-wrap gap-1.5"></div>
+                </div>
+            </div>
+
+            <!-- 步驟 3：AI 自我介紹與專屬火柴人圖卡生成 -->
+            <div class="sketch-card p-3.5 bg-white flex flex-col gap-3">
+                <div class="flex items-center justify-between pb-1.5 border-b border-dashed border-stone-300">
+                    <div class="flex items-center gap-2">
+                        <span class="w-5 h-5 rounded-full bg-[#22201E] text-white text-xs font-bold flex items-center justify-center">3</span>
+                        <h2 class="font-serif-title font-black text-base text-[#22201E]">自我介紹與專屬火柴人</h2>
+                    </div>
+                    <span id="charCountBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white border border-[#22201E]/35 text-[#4A4640]">目標約 30 字</span>
+                </div>
+
+                <!-- 生成按鈕 -->
+                <button
+                    id="generateBtn"
+                    type="button"
+                    disabled
+                    class="sketch-btn w-full py-2.5 px-4 bg-[#22201E] text-white font-serif-title font-bold text-sm tracking-wide flex items-center justify-center gap-2"
+                >
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3v3M12 18v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M3 12h3M18 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"/>
+                    </svg>
+                    <span id="generateBtnText">請先選滿 3 個特質</span>
+                </button>
+
+                <!-- 結果顯示筆記框 -->
+                <div class="relative rounded-xl border-[1.5px] border-[#22201E]/75 bg-white p-3 flex flex-col justify-between">
+                    <textarea
+                        id="resultText"
+                        rows="2"
+                        placeholder="選好 3～5 個特質並按下上方按鈕後，約 30 字的專屬短句與火柴人自畫像就會立刻出現喔！"
+                        class="w-full bg-transparent text-sm leading-relaxed text-[#22201E] resize-none focus:outline-none"
+                    ></textarea>
+
+                    <!-- 底部功能列：換句話說 / 朗讀 / 複製 -->
+                    <div id="resultActions" class="hidden pt-2 mt-1.5 border-t border-dashed border-stone-300 flex flex-wrap items-center justify-between gap-1.5">
+                        <button id="regenerateBtn" type="button" class="text-xs font-bold px-2.5 py-1 rounded-lg border border-[#22201E]/50 bg-white hover:border-[#22201E] text-[#22201E] transition">
+                            ↻ 換一種說法
+                        </button>
+
+                        <div class="flex items-center gap-1.5">
+                            <button id="speakBtn" type="button" class="text-xs font-bold px-2.5 py-1 rounded-lg border border-[#22201E]/50 bg-[#D6E2E9]/80 hover:border-[#22201E] text-[#22201E] transition">
+                                🔊 朗讀
+                            </button>
+                            <button id="copyBtn" type="button" class="text-xs font-bold px-2.5 py-1 rounded-lg border border-[#22201E]/50 bg-[#F2E2BA]/85 hover:border-[#22201E] text-[#22201E] transition">
+                                📋 複製
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 專屬火柴人圖卡預覽與下載區 -->
+                <div id="avatarCardWrapper" class="hidden flex flex-col items-center gap-2 pt-1">
+                    <div class="w-full rounded-xl border-[1.5px] border-[#22201E] bg-white p-2 flex flex-col items-center">
+                        <canvas id="avatarCanvas" width="440" height="460" class="w-full max-w-[300px] h-auto rounded-lg"></canvas>
+                    </div>
+                    <button id="downloadAvatarBtn" type="button" class="sketch-btn w-full py-2 px-3 bg-[#F2E2BA] text-xs sm:text-sm font-bold text-[#22201E] flex items-center justify-center gap-1.5">
+                        ⬇️ 下載我的專屬火柴人圖卡 (PNG)
+                    </button>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <script>
+        // 完整 56 個周哈里窗繁體中文特質詞彙 + 兒童白話釋義 + 專屬 40x40 火柴人插圖 SVG 片段
+        const JOHARI_56 = [
+            // 1. 溫暖友善類 (warm - 14個)
+            { word: "有愛心的", cat: "warm", desc: "喜歡照顧身邊的人和小動物", svg: `<circle cx="14" cy="14" r="3.5"/><path d="M14 17.5v10M14 27.5l-4 7M14 27.5l4 7M14 21l6-2"/><path d="M26 17c-1.5-2-4-1-4 1 0 2.5 4 5 4 5s4-2.5 4-5c0-2-2.5-3-4-1z" fill="#F4D8CD"/>` },
+            { word: "友善的", cat: "warm", desc: "主動微笑打招呼，容易交朋友", svg: `<circle cx="14" cy="14" r="3.5"/><path d="M14 17.5v10M14 27.5l-3.5 7M14 27.5l3.5 7M14 21l-4 3M14 20l6-4"/><path d="M23 13c1.5-1 2.5 0 2.5 1.5" stroke-width="1.5"/>` },
+            { word: "熱情的", cat: "warm", desc: "對事情很有活力，歡迎大家加入", svg: `<circle cx="20" cy="14" r="3.5"/><path d="M20 17.5v10M20 27.5l-4 7M20 27.5l4 7M20 20l-7-5M20 20l7-5"/><path d="M10 11l-2-2M30 11l2-2M20 8V5" stroke-width="1.5"/>` },
+            { word: "有同情心的", cat: "warm", desc: "別人難過時會安慰並感同身受", svg: `<circle cx="14" cy="14" r="3.2"/><path d="M14 17.2v9.8M14 27l-3 7M14 27l3 7M14 20l7 1"/><circle cx="26" cy="18" r="3"/><path d="M26 21v7M26 28l-2.5 6M26 28l2.5 6M26 23l-3 3"/>` },
+            { word: "仁慈的", cat: "warm", desc: "待人寬厚溫柔，願意原諒別人", svg: `<circle cx="20" cy="15" r="3.5"/><path d="M20 18.5v9M20 27.5l-3.5 7M20 27.5l3.5 7M20 21l-5 3M20 21l5 3"/><path d="M15 9c2-2 8-2 10 0" stroke-width="1.5"/>` },
+            { word: "樂於助人的", cat: "warm", desc: "看到別人需要幫忙會主動伸手", svg: `<circle cx="13" cy="14" r="3.2"/><path d="M13 17.2v10M13 27.2l-3 7M13 27.2l3 7M13 21l7-1"/><circle cx="27" cy="21" r="3"/><path d="M27 24v6l-4 4M27 26l-6-4"/>` },
+            { word: "體貼的", cat: "warm", desc: "會替別人著想，注意小細節", svg: `<circle cx="16" cy="15" r="3.5"/><path d="M16 18.5v9M16 27.5l-3 7M16 27.5l3 7M16 21l6-2"/><path d="M23 11h8v6h-5l-3 2v-2z" fill="#F4D8CD"/>` },
+            { word: "慷慨的", cat: "warm", desc: "樂意把好東西和朋友一起分享", svg: `<circle cx="14" cy="14" r="3.5"/><path d="M14 17.5v10M14 27.5l-3.5 7M14 27.5l3.5 7M14 21l7 0"/><rect x="22" y="17" width="7" height="7" rx="1" fill="#F2E2BA"/><path d="M25.5 17v7M22 20.5h7"/>` },
+            { word: "開朗的", cat: "warm", desc: "常保持微笑，帶給大家快樂氣氛", svg: `<circle cx="20" cy="14" r="4" fill="#F2E2BA"/><path d="M18.5 14.8c.8 1 2.2 1 3 0" stroke-width="1.5"/><path d="M20 18v9M20 27l-4 7M20 27l4 7M20 20l-6-3M20 20l6-3"/>` },
+            { word: "有幽默感的", cat: "warm", desc: "很會說笑話或用有趣方式化解尷尬", svg: `<circle cx="19" cy="15" r="3.5"/><path d="M19 18.5v9M19 27.5l-4 6.5M19 27.5l4.5 5.5M19 21l-5-2M19 21l5 2"/><path d="M27 11l2-2M29 14h3" stroke-width="1.6"/>` },
+            { word: "愛開玩笑的", cat: "warm", desc: "喜歡逗大家開心，常有頑皮點子", svg: `<circle cx="20" cy="15" r="3.5"/><path d="M20 18.5v8.5M20 27l-5 6M20 27l5 4M20 20l-6-4M20 21l6-1"/><path d="M18 9l4-2 1 3" fill="#F4D8CD"/>` },
+            { word: "外向的", cat: "warm", desc: "喜歡認識新朋友，在團體中很自在", svg: `<circle cx="20" cy="14" r="3.5"/><path d="M20 17.5v10M20 27.5l-4 7M20 27.5l4 7M20 20l-7-2M20 20l7-2"/><circle cx="9" cy="18" r="2" fill="#D6E2E9"/><circle cx="31" cy="18" r="2" fill="#F4D8CD"/>` },
+            { word: "信任他人的", cat: "warm", desc: "願意相信夥伴，放心把任務交給對方", svg: `<circle cx="15" cy="16" r="3.2"/><path d="M16 19l3 9M19 28l-2 6M19 28l4 5M17 22l5-2"/><circle cx="27" cy="15" r="3.2"/><path d="M27 18.2v9.8M27 28l-3 6M27 28l3 6M27 21l-6 1"/>` },
+            { word: "敏感細膩的", cat: "warm", desc: "很容易察覺別人的心情變化", svg: `<circle cx="20" cy="15" r="3.5"/><path d="M20 18.5v9M20 27.5l-3.5 7M20 27.5l3.5 7M20 21l-4 3M20 21l4 3"/><path d="M12 12c-1 2-1 4 0 6M28 12c1 2 1 4 0 6" stroke-width="1.4"/>` },
+
+            // 2. 勇敢活力類 (bold - 14個)
+            { word: "勇敢的", cat: "bold", desc: "遇到困難或害怕的事仍敢去嘗試", svg: `<circle cx="20" cy="13" r="3.5"/><path d="M20 16.5v10M20 26.5l-4 8M20 26.5l4 8M20 19.5l-5 3M20 19.5l6-2"/><path d="M15 17l-4 8h6" fill="#F2E2BA"/>` },
+            { word: "大膽的", cat: "bold", desc: "不怕冒險，敢提出與眾不同的做法", svg: `<circle cx="18" cy="14" r="3.5"/><path d="M18 17.5v9.5M18 27l-4 7M18 27l5 6M18 20l7-4"/><path d="M26 12l5 4-5 4z" fill="#F2E2BA"/>` },
+            { word: "自信的", cat: "bold", desc: "相信自己的能力，站上台大方表達", svg: `<circle cx="20" cy="13" r="3.5"/><path d="M20 16.5v10.5M20 27l-3.5 7.5M20 27l3.5 7.5M20 20l-5 3 2 2M20 20l5 3-2 2"/>` },
+            { word: "精力充沛的", cat: "bold", desc: "整天充滿電力，做事很有衝勁", svg: `<circle cx="20" cy="13" r="3.5"/><path d="M20 16.5v9.5M20 26l-5 6M20 26l5 6M20 19l-6-4M20 19l6-4"/><path d="M29 9l-2 4h3l-2 4" stroke-width="1.6"/>` },
+            { word: "積極主動的", cat: "bold", desc: "不用別人催促，自己先開始行動", svg: `<circle cx="17" cy="14" r="3.5"/><path d="M17 17.5l2 9.5M19 27l-4 7M19 27l5 6M18 20l7-3"/><path d="M27 17h5M30 15l2 2-2 2"/>` },
+            { word: "獨立自主的", cat: "bold", desc: "自己的事情自己完成，不依賴別人", svg: `<circle cx="20" cy="14" r="3.5"/><path d="M20 17.5v10M20 27.5l-3.5 7M20 27.5l3.5 7M20 21l-4 4M20 21l4 4"/><circle cx="20" cy="22" r="12" stroke-dasharray="3 3" stroke-width="1.2"/>` },
+            { word: "果斷的", cat: "bold", desc: "想清楚後很快做決定，不猶豫", svg: `<circle cx="18" cy="14" r="3.5"/><path d="M18 17.5v10M18 27.5l-3.5 7M18 27.5l3.5 7M18 20.5l8 0"/><path d="M27 18l4 2.5-4 2.5z" fill="#22201E"/>` },
+            { word: "有抱負的", cat: "bold", desc: "對未來有遠大目標，努力想達成", svg: `<circle cx="16" cy="15" r="3.5"/><path d="M16 18.5v9.5M16 28l-3.5 6.5M16 28l3.5 6.5M16 21l7-5"/><polygon points="28,9 29.2,12 32.5,12 29.8,14 30.8,17 28,15 25.2,17 26.2,14 23.5,12 26.8,12" fill="#F2E2BA"/>` },
+            { word: "愛冒險的", cat: "bold", desc: "喜歡探索沒去過的地方或新挑戰", svg: `<circle cx="19" cy="15" r="3.5"/><path d="M19 18.5v9M19 27.5l-4 6.5M19 27.5l4 5.5M19 21l-5 2M19 20l6-3"/><path d="M25 11v12M25 11l6 3-6 3" fill="#F2E2BA"/>` },
+            { word: "自豪的", cat: "bold", desc: "對自己努力完成的成果感到光榮", svg: `<circle cx="20" cy="14" r="3.5"/><path d="M20 17.5v10M20 27.5l-3.5 7M20 27.5l3.5 7M20 21l-4 3M20 21l4 3"/><circle cx="20" cy="22" r="2.2" fill="#F2E2BA"/>` },
+            { word: "有主見的", cat: "bold", desc: "有自己的想法，不會隨便跟風", svg: `<circle cx="18" cy="14" r="3.5"/><path d="M18 17.5v10M18 27.5l-3.5 7M18 27.5l3.5 7M18 20l6-5"/><path d="M25 10v5" stroke-width="2.2"/><circle cx="25" cy="17.5" r="1" fill="#22201E"/>` },
+            { word: "率真的", cat: "bold", desc: "心裡想什麼就坦白說出來，不假裝", svg: `<circle cx="18" cy="14" r="3.5"/><path d="M18 17.5v10M18 27.5l-3.5 7M18 27.5l3.5 7M18 21l-4 3M18 21l5-1"/><path d="M24 14h7M29 12l2 2-2 2"/>` },
+            { word: "無憂無慮的", cat: "bold", desc: "心情輕鬆自在，不會一直煩惱", svg: `<circle cx="20" cy="15" r="3.5"/><path d="M20 18.5v8.5M20 27l-4 6M20 27l4 6M20 20l-6-3M20 20l6-3"/><path d="M28 10c1-1 2 0 2 1s-2 2-2 2" stroke-width="1.4"/>` },
+            { word: "自然不造作的", cat: "bold", desc: "表現出最真實的自己，很真誠", svg: `<circle cx="20" cy="14" r="3.5"/><path d="M20 17.5v10M20 27.5l-3.5 7M20 27.5l3.5 7M20 21l-5 2M20 21l5 2"/><path d="M28 28v6M28 30c-2-2-4-1-3 1M28 29c2-2 4-1 3 1" stroke-width="1.4"/>` },
+
+            // 3. 聰明思考類 (smart - 14個)
+            { word: "聰明的", cat: "smart", desc: "理解力快，能迅速抓到問題重點", svg: `<circle cx="20" cy="16" r="3.5"/><path d="M20 19.5v8.5M20 28l-3.5 6.5M20 28l3.5 6.5M20 22l-4 3M20 22l4 3"/><circle cx="20" cy="8" r="2.8" fill="#F2E2BA"/><path d="M20 11v1.5"/>` },
+            { word: "機智的", cat: "smart", desc: "腦筋轉得快，突然遇到狀況能巧妙解決", svg: `<circle cx="20" cy="15" r="3.5"/><path d="M20 18.5v9M20 27.5l-3.5 7M20 27.5l3.5 7M20 21l-5 2M20 20l5-4"/><path d="M27 11l3-2M28 14h3" stroke-width="1.6"/>` },
+            { word: "有創意的", cat: "smart", desc: "常常想出別人沒想過的新點子", svg: `<circle cx="20" cy="16" r="3.5"/><path d="M20 19.5v8.5M20 28l-3.5 6.5M20 28l3.5 6.5M20 22l-5-2M20 22l5-2"/><polygon points="20,6 22,10 18,10" fill="#D6E2E9"/><path d="M13 10l2 2M27 10l-2 2"/>` },
+            { word: "合乎邏輯的", cat: "smart", desc: "思考有條理，能把原因和結果推理清楚", svg: `<circle cx="15" cy="15" r="3.5"/><path d="M15 18.5v9M15 27.5l-3 7M15 27.5l3 7M15 21l6-1"/><rect x="23" y="13" width="4" height="4" fill="#D6E2E9"/><path d="M27 15h3"/><circle cx="32" cy="15" r="2" fill="#F2E2BA"/>` },
+            { word: "觀察敏銳的", cat: "smart", desc: "眼睛很利，能發現別人沒注意的小線索", svg: `<circle cx="16" cy="15" r="3.5"/><path d="M16 18.5v9M16 27.5l-3 7M16 27.5l3 7M16 21l6-2"/><circle cx="26" cy="17" r="3.5" fill="#D6E2E9"/><path d="M28.5 19.5l3.5 3.5"/>` },
+            { word: "知識淵博的", cat: "smart", desc: "讀過很多書，懂得許多有趣的知識", svg: `<circle cx="16" cy="14" r="3.5"/><path d="M16 17.5v10M16 27.5l-3 7M16 27.5l3 7M16 21l6 0"/><rect x="23" y="18" width="8" height="6" rx="1" fill="#D6E2E9"/><path d="M27 18v6"/>` },
+            { word: "睿智的", cat: "smart", desc: "看事情很深入，能給出有道理的建議", svg: `<circle cx="20" cy="15" r="3.5"/><path d="M20 18.5v9M20 27.5l-3.5 7M20 27.5l3.5 7M20 21l-4 3M20 20l4-2"/><circle cx="20" cy="9" r="3.2" stroke-dasharray="2 2"/>` },
+            { word: "有能力的", cat: "smart", desc: "交付的任務都能漂亮完成，讓人放心", svg: `<circle cx="20" cy="14" r="3.5"/><path d="M20 17.5v10M20 27.5l-3.5 7M20 27.5l3.5 7M20 20l-5-3M20 20l5-3"/><path d="M27 13l2 2 4-4" stroke-width="2"/>` },
+            { word: "聰慧敏悟的", cat: "smart", desc: "一點就通，學習新東西非常快", svg: `<circle cx="18" cy="15" r="3.5"/><path d="M18 18.5v9M18 27.5l-3.5 7M18 27.5l3.5 7M18 21l5-2"/><path d="M26 11l-2 4h3l-2 4" fill="#F2E2BA"/>` },
+            { word: "有洞察力的", cat: "smart", desc: "能看穿事情背後的真正原因", svg: `<circle cx="15" cy="15" r="3.5"/><path d="M15 18.5v9M15 27.5l-3 7M15 27.5l3 7M15 21l6-2"/><path d="M22 17c2.5-3 6.5-3 9 0-2.5 3-6.5 3-9 0z" fill="#D6E2E9"/><circle cx="26.5" cy="17" r="1.2" fill="#22201E"/>` },
+            { word: "有反思力的", cat: "smart", desc: "做完事情會靜下來想想哪裡可以更好", svg: `<circle cx="20" cy="15" r="3.5"/><path d="M20 18.5v9M20 27.5l-3.5 7M20 27.5l3.5 7M20 21l-4 3M20 21l2-4"/><path d="M26 11a4 4 0 1 1-2 7" stroke-width="1.5"/><path d="M24 16v2.5h2.5"/>` },
+            { word: "複合型思考的", cat: "smart", desc: "能從不同角度把多個想法拼在一起", svg: `<circle cx="16" cy="15" r="3.5"/><path d="M16 18.5v9M16 27.5l-3 7M16 27.5l3 7M16 21l5-1"/><circle cx="26" cy="13" r="2" fill="#D6E2E9"/><circle cx="31" cy="18" r="2" fill="#F2E2BA"/><path d="M27.5 14.5l2 2"/>` },
+            { word: "理想主義的", cat: "smart", desc: "心中懷抱美好夢想，希望世界變更好", svg: `<circle cx="18" cy="16" r="3.5"/><path d="M18 19.5v8.5M18 28l-3.5 6.5M18 28l3.5 6.5M18 22l5-4"/><path d="M24 12c2-4 7-4 9 0" stroke="#22201E" stroke-width="1.6"/><path d="M25.5 13c1.5-2.5 4.5-2.5 6 0" stroke-width="1.3"/>` },
+            { word: "有精神追求的", cat: "smart", desc: "喜歡思考生命意義與深層價值", svg: `<circle cx="20" cy="16" r="3.5"/><path d="M20 19.5v8.5M20 28l-3.5 6.5M20 28l3.5 6.5M20 22l-4 3M20 22l4 3"/><path d="M20 6v4M18 8h4" stroke-width="1.6"/>` },
+
+            // 4. 穩重貼心類 (steady - 14個)
+            { word: "值得信賴的", cat: "steady", desc: "答應別人的事一定做到，讓人安心", svg: `<circle cx="20" cy="14" r="3.5"/><path d="M20 17.5v10M20 27.5l-3.5 7M20 27.5l3.5 7M20 21l-4 3M20 21l4 3"/><path d="M26 17h6v5c0 3-3 4.5-3 4.5s-3-1.5-3-4.5v-5z" fill="#D8E2DC"/>` },
+            { word: "有耐心的", cat: "steady", desc: "遇到慢或難的事不會急躁，慢慢完成", svg: `<circle cx="16" cy="15" r="3.5"/><path d="M16 18.5v7h5v8M16 21l5 1"/><path d="M25 13h6l-3 4.5 3 4.5h-6l3-4.5z" fill="#F2E2BA"/>` },
+            { word: "冷靜的", cat: "steady", desc: "發生突發狀況時不慌張，頭腦清楚", svg: `<circle cx="20" cy="15" r="3.5"/><path d="M20 18.5v9M20 27.5l-3.5 7M20 27.5l3.5 7M20 21l-4 3M20 21l4 3"/><path d="M11 35c3-1.5 6 1.5 9 0s6 1.5 9 0" stroke-width="1.4"/>` },
+            { word: "有條理的", cat: "steady", desc: "東西和計畫都整理得整整齊齊", svg: `<circle cx="15" cy="15" r="3.5"/><path d="M15 18.5v9M15 27.5l-3 7M15 27.5l3 7M15 21l6 0"/><rect x="23" y="13" width="8" height="11" rx="1" fill="#D8E2DC"/><path d="M25 16h4M25 19h4M25 22h2"/>` },
+            { word: "適應力強的", cat: "steady", desc: "換到新環境或新規則也能很快習慣", svg: `<circle cx="20" cy="15" r="3.5"/><path d="M20 18.5v9M20 27.5l-3.5 7M20 27.5l3.5 7M20 21l-5 1M20 21l5-1"/><path d="M12 12a9 9 0 0 1 16 0" stroke-dasharray="2 2"/>` },
+            { word: "隨和好相處的", cat: "steady", desc: "不愛計較，和誰一組都能愉快合作", svg: `<circle cx="15" cy="15" r="3.2"/><path d="M15 18.2v9.3M15 27.5l-3 7M15 27.5l3 7M15 21l5 1"/><circle cx="25" cy="15" r="3.2"/><path d="M25 18.2v9.3M25 27.5l-3 7M25 27.5l3 7M25 21l-5 1"/>` },
+            { word: "謙虛的", cat: "steady", desc: "表現很好也不驕傲，願意向人學習", svg: `<circle cx="22" cy="17" r="3.5"/><path d="M21 20.3l-2 7.2M19 27.5l-3 7M19 27.5l3 7M20 22l-4 3"/>` },
+            { word: "有尊嚴的", cat: "steady", desc: "舉止大方有禮，看重自己也尊重別人", svg: `<circle cx="20" cy="15" r="3.5"/><path d="M20 18.5v9M20 27.5l-3.5 7M20 27.5l3.5 7M20 21l-4 3M20 21l4 3"/><path d="M17 10l1.5 2 1.5-2 1.5 2 1.5-2v2.5h-6z" fill="#F2E2BA"/>` },
+            { word: "成熟穩重的", cat: "steady", desc: "做事沉著可靠，像個小大人", svg: `<circle cx="20" cy="14" r="3.5"/><path d="M20 17.5v10M20 27.5l-3.5 7M20 27.5l3.5 7M20 21l-4 3M20 21l4 3"/><path d="M12 34.5h16" stroke-width="2"/>` },
+            { word: "樂於接受的", cat: "steady", desc: "願意聽取不同意見，心胸很寬廣", svg: `<circle cx="20" cy="15" r="3.5"/><path d="M20 18.5v9M20 27.5l-3.5 7M20 27.5l3.5 7M20 20l-6-3M20 20l6-3"/><path d="M16 10c2 2 6 2 8 0" stroke-width="1.5"/>` },
+            { word: "知足感恩的", cat: "steady", desc: "珍惜自己擁有的，常對幫助說謝謝", svg: `<circle cx="20" cy="15" r="3.5"/><path d="M20 18.5v9M20 27.5l-3.5 7M20 27.5l3.5 7M20 21l-3 2 3-1M20 21l3 2-3-1"/><circle cx="28" cy="12" r="2.2" fill="#F4D8CD"/>` },
+            { word: "害羞的", cat: "steady", desc: "在陌生人面前比較安靜，需要一點時間熱身", svg: `<path d="M13 10v25" stroke-width="2"/><circle cx="18" cy="16" r="3.5"/><path d="M18 19.5v8M18 27.5l-2.5 7M18 27.5l3 7M18 22l-4 1"/>` },
+            { word: "安靜沉穩的", cat: "steady", desc: "喜歡靜靜思考與傾聽，不愛吵鬧", svg: `<circle cx="20" cy="15" r="3.5"/><path d="M20 18.5v9M20 27.5l-3 7M20 27.5l3 7M20 21l-3 4M20 21l3 4"/><path d="M26 13h4l-4 4h4" stroke-width="1.4"/>` },
+            { word: "內向的", cat: "steady", desc: "喜歡獨處或跟少數好朋友深聊，內心豐富", svg: `<circle cx="20" cy="16" r="3.5"/><path d="M20 19.5v6h4v9M20 22l4 2"/><rect x="24" y="20" width="4" height="5" fill="#D8E2DC"/>` }
+        ];
+
+        // 分類莫蘭迪標籤色彩設定
+        const CAT_STYLES = {
+            warm: { badgeBg: "bg-[#F4D8CD]", label: "溫暖友善" },
+            bold: { badgeBg: "bg-[#F2E2BA]", label: "勇敢活力" },
+            smart: { badgeBg: "bg-[#D6E2E9]", label: "聰明思考" },
+            steady: { badgeBg: "bg-[#D8E2DC]", label: "穩重貼心" }
+        };
+
+        // 應用程式狀態管理
+        const state = {
+            selectedIndices: [], // 儲存選取的 JOHARI_56 索引 (3~5個)
+            activeCategory: "all",
+            searchQuery: "",
+            nouns: [],
+            isGenerating: false,
+            fallbackSeed: 0
+        };
+
+        const MIN_TRAITS = 3;
+        const MAX_TRAITS = 5;
+
+        // DOM 元素參照
+        const gridContainer = document.getElementById("gridContainer");
+        const selectedCountNum = document.getElementById("selectedCountNum");
+        const selectionHintBadge = document.getElementById("selectionHintBadge");
+        const resetTraitsBtn = document.getElementById("resetTraitsBtn");
+        const selectedTraitsChips = document.getElementById("selectedTraitsChips");
+        const searchInput = document.getElementById("searchInput");
+        const clearSearchBtn = document.getElementById("clearSearchBtn");
+        const identityInput = document.getElementById("identityInput");
+        const nounInput = document.getElementById("nounInput");
+        const addNounBtn = document.getElementById("addNounBtn");
+        const selectedNounsList = document.getElementById("selectedNounsList");
+        const charCountBadge = document.getElementById("charCountBadge");
+        const generateBtn = document.getElementById("generateBtn");
+        const generateBtnText = document.getElementById("generateBtnText");
+        const resultText = document.getElementById("resultText");
+        const resultActions = document.getElementById("resultActions");
+        const regenerateBtn = document.getElementById("regenerateBtn");
+        const speakBtn = document.getElementById("speakBtn");
+        const copyBtn = document.getElementById("copyBtn");
+        const avatarCardWrapper = document.getElementById("avatarCardWrapper");
+        const avatarCanvas = document.getElementById("avatarCanvas");
+        const downloadAvatarBtn = document.getElementById("downloadAvatarBtn");
+        const toastBox = document.getElementById("toastBox");
+        const toastMsg = document.getElementById("toastMsg");
+
+        // 顯示溫和提示（替代 alert）
+        let toastTimer = null;
+        function showToast(message) {
+            toastMsg.textContent = message;
+            toastBox.classList.remove("opacity-0");
+            toastBox.classList.add("opacity-100");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toastBox.classList.remove("opacity-100");
+                toastBox.classList.add("opacity-0");
+            }, 2200);
+        }
+
+        // 渲染左側 56 張火柴人特質卡片
+        function renderGrid() {
+            const query = state.searchQuery.trim().toLowerCase();
+            const isMaxReached = state.selectedIndices.length >= MAX_TRAITS;
+
+            gridContainer.innerHTML = "";
+
+            JOHARI_56.forEach((item, idx) => {
+                // 分類與搜尋過濾
+                if (state.activeCategory !== "all" && item.cat !== state.activeCategory) return;
+                if (query && !item.word.toLowerCase().includes(query) && !item.desc.toLowerCase().includes(query)) return;
+
+                const isSelected = state.selectedIndices.includes(idx);
+                const isDisabled = !isSelected && isMaxReached;
+                const catStyle = CAT_STYLES[item.cat];
+
+                const card = document.createElement("div");
+                card.className = `trait-card p-2.5 flex items-center gap-2.5 ${isSelected ? "card-selected" : ""} ${isDisabled ? "card-disabled" : ""}`;
+                card.setAttribute("role", "button");
+                card.setAttribute("tabindex", isDisabled ? "-1" : "0");
+                card.setAttribute("aria-pressed", isSelected ? "true" : "false");
+
+                card.innerHTML = `
+                    <!-- 40x40 專屬火柴人小插圖 -->
+                    <div class="w-10 h-10 shrink-0 rounded-xl border border-[#22201E]/35 ${isSelected ? catStyle.badgeBg : "bg-white"} flex items-center justify-center transition-colors">
+                        <svg class="w-9 h-9" viewBox="0 0 40 40" fill="none" stroke="#22201E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            ${item.svg}
+                        </svg>
+                    </div>
+                    <!-- 形容詞與白話說明並排呈現 -->
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="font-bold text-[14px] text-[#22201E] truncate">${item.word}</span>
+                            ${isSelected
+                                ? `<span class="text-[11px] font-bold px-1.5 py-0.2 rounded bg-[#22201E] text-white shrink-0">✓ 已選</span>`
+                                : `<span class="w-2 h-2 rounded-full ${catStyle.badgeBg} border border-[#22201E]/40 shrink-0"></span>`
+                            }
+                        </div>
+                        <p class="text-[12px] leading-snug text-[#4A4640] mt-0.5 line-clamp-2">${item.desc}</p>
+                    </div>
+                `;
+
+                const handleToggle = () => {
+                    toggleTrait(idx);
+                };
+
+                card.addEventListener("click", handleToggle);
+                card.addEventListener("keydown", (e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        handleToggle();
+                    }
+                });
+
+                gridContainer.appendChild(card);
+            });
+
+            if (gridContainer.children.length === 0) {
+                gridContainer.innerHTML = `
+                    <div class="col-span-full py-10 text-center text-sm text-stone-500 border border-dashed border-stone-300 rounded-2xl bg-white">
+                        找不到符合「${state.searchQuery}」的特質，試試看其他關鍵字吧！
+                    </div>
+                `;
+            }
+        }
+
+        // 切換特質選取（嚴格限制 3~5 個）
+        function toggleTrait(idx) {
+            const existingPos = state.selectedIndices.indexOf(idx);
+            if (existingPos !== -1) {
+                state.selectedIndices.splice(existingPos, 1);
+            } else {
+                if (state.selectedIndices.length >= MAX_TRAITS) {
+                    showToast("最多只能選 5 個特質喔！想換別的可以先取消一個。");
+                    return;
+                }
+                state.selectedIndices.push(idx);
+            }
+            updateSelectionUI();
+            renderGrid();
+        }
+
+        // 更新右側已選特質與進度提示
+        function updateSelectionUI() {
+            const count = state.selectedIndices.length;
+            selectedCountNum.textContent = count;
+
+            if (count < MIN_TRAITS) {
+                selectionHintBadge.textContent = `還差 ${MIN_TRAITS - count} 個`;
+                selectionHintBadge.className = "text-[11px] px-2 py-0.5 rounded-full bg-[#F2E2BA] text-[#22201E]";
+            } else if (count < MAX_TRAITS) {
+                selectionHintBadge.textContent = "可以生成了！";
+                selectionHintBadge.className = "text-[11px] px-2 py-0.5 rounded-full bg-[#D8E2DC] text-[#22201E]";
+            } else {
+                selectionHintBadge.textContent = "已選滿 5 個";
+                selectionHintBadge.className = "text-[11px] px-2 py-0.5 rounded-full bg-[#22201E] text-white";
+            }
+
+            // 渲染已選特質小標籤
+            if (count === 0) {
+                selectedTraitsChips.innerHTML = `<span class="text-xs text-stone-400 italic">尚未選擇，請從左側點擊 3～5 張火柴人卡片…</span>`;
+            } else {
+                selectedTraitsChips.innerHTML = "";
+                state.selectedIndices.forEach(idx => {
+                    const item = JOHARI_56[idx];
+                    const catStyle = CAT_STYLES[item.cat];
+                    const chip = document.createElement("button");
+                    chip.type = "button";
+                    chip.className = `inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full border border-[#22201E] ${catStyle.badgeBg} text-[#22201E] hover:opacity-80 transition`;
+                    chip.innerHTML = `<span>${item.word}</span><span class="text-[10px]">✕</span>`;
+                    chip.addEventListener("click", () => toggleTrait(idx));
+                    selectedTraitsChips.appendChild(chip);
+                });
+            }
+
+            // 生成按鈕啟用狀態
+            if (count >= MIN_TRAITS) {
+                generateBtn.disabled = false;
+                generateBtnText.textContent = "✨ 生成自我介紹與專屬火柴人";
+            } else {
+                generateBtn.disabled = true;
+                generateBtnText.textContent = `請先選滿 ${MIN_TRAITS} 個特質（還差 ${MIN_TRAITS - count} 個）`;
+            }
+        }
+        // 更新字數小提示並即時同步更新圖卡文字
+        function updateCharBadge() {
+            const len = resultText.value.trim().length;
+            if (len === 0) {
+                charCountBadge.textContent = "目標約 30 字";
+            } else {
+                charCountBadge.textContent = `目前 ${len} 字`;
+                if (!avatarCardWrapper.classList.contains("hidden")) {
+                    drawPersonalStickFigureCard();
+                }
+            }
+        }
+
+        // 純離線智慧自我介紹與專屬火柴人圖卡生成（100% 支援 GitHub Pages 靜態運作）
+        function generateSelfIntro(isRegenerate = false) {
+            if (state.selectedIndices.length < MIN_TRAITS) return;
+
+            const identity = identityInput.value.trim();
+            const pendingNoun = nounInput.value.trim();
+            if (pendingNoun) {
+                addNounsFromText(pendingNoun);
+                nounInput.value = "";
+            }
+            const nounsList = [...state.nouns];
+
+            if (isRegenerate) {
+                state.fallbackSeed += 1;
+            }
+
+            resultText.value = buildSmartIntro(
+                state.selectedIndices.map(i => JOHARI_56[i].word),
+                identity,
+                nounsList,
+                state.fallbackSeed
+            );
+            resultActions.classList.remove("hidden");
+            avatarCardWrapper.classList.remove("hidden");
+            updateCharBadge();
+            drawPersonalStickFigureCard();
+            showToast("✨ 已為你生成專屬自我介紹與火柴人圖卡！");
+        }
+
+        // 智慧 30 字左右繁體中文自我介紹組合演算法（嚴格控制在約 25~35 字）
+        function buildSmartIntro(words, identity, nouns, seed) {
+            const cleanWords = words.map(w => w.replace(/的$/, ""));
+            const w1 = cleanWords[0] || "好奇";
+            const w2 = cleanWords[1] || "友善";
+            const w3 = cleanWords[2] || "細心";
+            const w4 = cleanWords[3] || "";
+
+            const cleanNouns = nouns.map(n => n.replace(/^(喜歡|愛看|愛吃|戴)/, ""));
+            const idStr = identity ? `的${identity}` : "的小孩";
+            const nounStr = cleanNouns.length > 0 ? cleanNouns.slice(0, 2).join("和") : "探索新事物";
+            const traitPair = w4 ? `${w1}、${w2}又${w4}` : `既${w1}又${w2}`;
+
+            const templates = [
+                `大家好！我是喜歡${nounStr}${idStr}，${traitPair}，做事也很${w3}！`,
+                `嗨！我是一個${w1}、${w2}又${w3}${idStr}，平常最愛${nounStr}，請多指教！`,
+                `你好！身為愛${nounStr}${idStr}，我習慣用${w1}與${w3}面對挑戰，也很${w2}喔！`
+            ];
+
+            let sentence = templates[seed % templates.length];
+            // 若字數超過 36 字，自動精簡為更俐落的一句話
+            if (sentence.length > 36) {
+                sentence = `嗨！我是愛${nounStr}${idStr}，個性${w1}又${w2}，做事也很${w3}！`;
+            }
+            return sentence;
+        }
+
+        // 根據選取特質與個人名詞，使用 HTML5 Canvas 動態繪製專屬手繪火柴人自畫像圖卡
+        function drawPersonalStickFigureCard() {
+            const ctx = avatarCanvas.getContext("2d");
+            const W = avatarCanvas.width;
+            const H = avatarCanvas.height;
+
+            // 清空並繪製純白手繪卡片底框
+            ctx.clearRect(0, 0, W, H);
+            ctx.fillStyle = "#FFFFFF";
+            ctx.fillRect(0, 0, W, H);
+
+            // 統計所選特質的主導分類（決定火柴人姿勢與背景莫蘭迪色塊）
+            const catCount = { warm: 0, bold: 0, smart: 0, steady: 0 };
+            const selectedWords = [];
+            state.selectedIndices.forEach(idx => {
+                const item = JOHARI_56[idx];
+                catCount[item.cat] += 1;
+                selectedWords.push(item.word);
+            });
+
+            let dominantCat = "warm";
+            let maxC = -1;
+            for (const c in catCount) {
+                if (catCount[c] > maxC) {
+                    maxC = catCount[c];
+                    dominantCat = c;
+                }
+            }
+
+            const morandiPalette = {
+                warm: "#F4D8CD",
+                bold: "#F2E2BA",
+                smart: "#D6E2E9",
+                steady: "#D8E2DC"
+            };
+            const accentColor = morandiPalette[dominantCat];
+
+            // 收集所有關鍵字（身分 + 個人名詞 + 特質）
+            const allKeywords = [
+                identityInput.value.trim(),
+                ...state.nouns,
+                ...selectedWords
+            ].join(" ");
+
+            // 1. 畫外框（手繪雙線感）
+            ctx.strokeStyle = "#22201E";
+            ctx.lineWidth = 3;
+            roundRect(ctx, 10, 10, W - 20, H - 20, 22);
+            ctx.stroke();
+
+            // 2. 畫柔和莫蘭迪背景圓形光暈
+            ctx.fillStyle = accentColor;
+            ctx.beginPath();
+            ctx.arc(W / 2, 165, 96, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 5]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // 3. 畫頂部選取的特質小徽章標籤
+            ctx.font = "bold 13px 'Noto Sans TC', sans-serif";
+            ctx.textAlign = "center";
+            const badgeText = selectedWords.slice(0, 3).map(w => `#${w.replace(/的$/, "")}`).join("  ");
+            ctx.fillStyle = "#22201E";
+            ctx.fillText(badgeText, W / 2, 38);
+
+            // 4. 繪製專屬火柴人主體
+            ctx.strokeStyle = "#22201E";
+            ctx.fillStyle = "#FFFFFF";
+            ctx.lineWidth = 3.2;
+            ctx.lineCap = "round";
+            ctx.lineJoin = "round";
+
+            const cx = W / 2;
+            const headY = dominantCat === "bold" ? 112 : 122; // 勇敢活力款微跳躍高度
+            const headR = 26;
+
+            // 頭部圓圈
+            ctx.beginPath();
+            ctx.arc(cx, headY, headR, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // 表情（眼睛與嘴巴）
+            ctx.fillStyle = "#22201E";
+            if (allKeywords.includes("害羞") || allKeywords.includes("內向")) {
+                // 溫柔彎眼＋腮紅
+                ctx.beginPath();
+                ctx.arc(cx - 9, headY - 2, 2.2, 0, Math.PI * 2);
+                ctx.arc(cx + 9, headY - 2, 2.2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = "#F4D8CD";
+                ctx.beginPath();
+                ctx.arc(cx - 14, headY + 5, 4.5, 0, Math.PI * 2);
+                ctx.arc(cx + 14, headY + 5, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+            } else {
+                // 明亮雙眼
+                ctx.beginPath();
+                ctx.arc(cx - 9, headY - 3, 2.6, 0, Math.PI * 2);
+                ctx.arc(cx + 9, headY - 3, 2.6, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // 嘴巴（大笑或微笑）
+            ctx.beginPath();
+            if (dominantCat === "bold" || allKeywords.includes("開朗") || allKeywords.includes("熱情")) {
+                ctx.arc(cx, headY + 4, 9, 0.1 * Math.PI, 0.9 * Math.PI);
+                ctx.closePath();
+                ctx.fillStyle = "#F4D8CD";
+                ctx.fill();
+                ctx.stroke();
+            } else {
+                ctx.arc(cx, headY + 4, 8, 0.15 * Math.PI, 0.85 * Math.PI);
+                ctx.stroke();
+            }
+
+            // 5. 根據關鍵字繪製頭部與臉部配件
+            // 眼鏡
+            if (/眼鏡|近視|博士|研究|科學|邏輯/.test(allKeywords)) {
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.arc(cx - 9, headY - 3, 7, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(cx + 9, headY - 3, 7, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(cx - 2, headY - 3);
+                ctx.lineTo(cx + 2, headY - 3);
+                ctx.stroke();
+                ctx.lineWidth = 3.2;
+            }
+
+            // 頭飾配件：蝴蝶結 / 帽子 / 小皇冠 / 呆毛
+            if (/女生|女孩|蝴蝶結|可愛/.test(allKeywords)) {
+                // 頭頂側邊蝴蝶結
+                ctx.fillStyle = "#F4D8CD";
+                ctx.beginPath();
+                ctx.moveTo(cx + 16, headY - 22);
+                ctx.lineTo(cx + 8, headY - 29);
+                ctx.lineTo(cx + 10, headY - 17);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(cx + 16, headY - 22);
+                ctx.lineTo(cx + 25, headY - 26);
+                ctx.lineTo(cx + 22, headY - 15);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+            } else if (/帽子|棒球|運動|男生|男孩/.test(allKeywords)) {
+                // 手繪鴨舌帽
+                ctx.fillStyle = "#D6E2E9";
+                ctx.beginPath();
+                ctx.arc(cx, headY - 14, 21, Math.PI, 0);
+                ctx.fill();
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(cx - 21, headY - 14);
+                ctx.lineTo(cx + 30, headY - 14);
+                ctx.stroke();
+            } else if (/皇冠|資優|第一|領導|抱負/.test(allKeywords)) {
+                // 手繪小皇冠
+                ctx.fillStyle = "#F2E2BA";
+                ctx.beginPath();
+                ctx.moveTo(cx - 13, headY - 26);
+                ctx.lineTo(cx - 15, headY - 40);
+                ctx.lineTo(cx - 5, headY - 32);
+                ctx.lineTo(cx, headY - 43);
+                ctx.lineTo(cx + 5, headY - 32);
+                ctx.lineTo(cx + 15, headY - 40);
+                ctx.lineTo(cx + 13, headY - 26);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+            } else {
+                // 俏皮手繪兩根小呆毛
+                ctx.beginPath();
+                ctx.moveTo(cx - 3, headY - headR);
+                ctx.quadraticCurveTo(cx - 10, headY - headR - 14, cx - 2, headY - headR - 16);
+                ctx.moveTo(cx + 2, headY - headR);
+                ctx.quadraticCurveTo(cx + 10, headY - headR - 12, cx + 14, headY - headR - 8);
+                ctx.stroke();
+            }
+
+            // 6. 身體與四肢姿勢（隨主導特質改變動作）
+            const neckY = headY + headR;
+            const hipY = neckY + 56;
+            ctx.beginPath();
+            ctx.moveTo(cx, neckY);
+            ctx.lineTo(cx, hipY);
+            ctx.stroke();
+
+            if (dominantCat === "bold") {
+                // 勇敢活力：雙手高舉歡呼＋跳躍雙腳
+                ctx.beginPath();
+                ctx.moveTo(cx, neckY + 14);
+                ctx.lineTo(cx - 34, neckY - 14);
+                ctx.moveTo(cx, neckY + 14);
+                ctx.lineTo(cx + 34, neckY - 14);
+                ctx.moveTo(cx, hipY);
+                ctx.lineTo(cx - 24, hipY + 34);
+                ctx.moveTo(cx, hipY);
+                ctx.lineTo(cx + 24, hipY + 34);
+                ctx.stroke();
+            } else if (dominantCat === "smart") {
+                // 聰明思考：一手托下巴思考＋一手拿道具／指向點子
+                ctx.beginPath();
+                ctx.moveTo(cx, neckY + 16);
+                ctx.lineTo(cx - 24, neckY + 26);
+                ctx.lineTo(cx - 10, headY + 20);
+                ctx.moveTo(cx, neckY + 16);
+                ctx.lineTo(cx + 34, neckY + 6);
+                ctx.moveTo(cx, hipY);
+                ctx.lineTo(cx - 18, hipY + 42);
+                ctx.moveTo(cx, hipY);
+                ctx.lineTo(cx + 18, hipY + 42);
+                ctx.stroke();
+            } else if (dominantCat === "warm") {
+                // 溫暖友善：熱情揮手＋親切站姿
+                ctx.beginPath();
+                ctx.moveTo(cx, neckY + 16);
+                ctx.lineTo(cx - 26, neckY + 34);
+                ctx.moveTo(cx, neckY + 16);
+                ctx.lineTo(cx + 34, neckY - 6);
+                ctx.moveTo(cx, hipY);
+                ctx.lineTo(cx - 18, hipY + 42);
+                ctx.moveTo(cx, hipY);
+                ctx.lineTo(cx + 18, hipY + 42);
+                ctx.stroke();
+            } else {
+                // 穩重貼心：雙手比讚／平穩站姿
+                ctx.beginPath();
+                ctx.moveTo(cx, neckY + 16);
+                ctx.lineTo(cx - 28, neckY + 26);
+                ctx.moveTo(cx, neckY + 16);
+                ctx.lineTo(cx + 28, neckY + 26);
+                ctx.moveTo(cx, hipY);
+                ctx.lineTo(cx - 18, hipY + 42);
+                ctx.moveTo(cx, hipY);
+                ctx.lineTo(cx + 18, hipY + 42);
+                ctx.stroke();
+            }
+
+            // 7. 根據名詞關鍵字繪製身邊小道具或小寵物
+            ctx.lineWidth = 2.2;
+            if (/餅乾|甜點|點心|吃/.test(allKeywords)) {
+                // 右手邊畫一塊手繪巧克力豆餅乾
+                ctx.fillStyle = "#F2E2BA";
+                ctx.beginPath();
+                ctx.arc(cx + 46, neckY + 16, 13, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = "#22201E";
+                ctx.beginPath();
+                ctx.arc(cx + 42, neckY + 13, 1.8, 0, Math.PI * 2);
+                ctx.arc(cx + 50, neckY + 14, 1.8, 0, Math.PI * 2);
+                ctx.arc(cx + 46, neckY + 21, 1.8, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (/書|閱讀|小說|故事|知識/.test(allKeywords)) {
+                // 畫一本打開的小書
+                ctx.fillStyle = "#FFFFFF";
+                ctx.fillRect(cx + 34, neckY + 4, 24, 18);
+                ctx.strokeRect(cx + 34, neckY + 4, 24, 18);
+                ctx.beginPath();
+                ctx.moveTo(cx + 46, neckY + 4);
+                ctx.lineTo(cx + 46, neckY + 22);
+                ctx.stroke();
+            } else if (/球|運動|籃球|足球|羽球|跑步/.test(allKeywords)) {
+                // 腳邊畫一顆小運動球
+                ctx.fillStyle = "#F4D8CD";
+                ctx.beginPath();
+                ctx.arc(cx + 44, hipY + 32, 12, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(cx + 32, hipY + 32);
+                ctx.lineTo(cx + 56, hipY + 32);
+                ctx.stroke();
+            } else if (/畫|美術|音樂|樂高|積木|創/.test(allKeywords)) {
+                // 畫一顆靈感燈泡或積木方塊
+                ctx.fillStyle = "#F2E2BA";
+                ctx.fillRect(cx + 36, neckY + 6, 20, 16);
+                ctx.strokeRect(cx + 36, neckY + 6, 20, 16);
+                ctx.fillRect(cx + 39, neckY + 2, 5, 4);
+                ctx.strokeRect(cx + 39, neckY + 2, 5, 4);
+                ctx.fillRect(cx + 48, neckY + 2, 5, 4);
+                ctx.strokeRect(cx + 48, neckY + 2, 5, 4);
+            } else {
+                // 預設點綴手繪小星星與愛心
+                drawMiniStar(ctx, cx + 48, headY - 6, 8, "#F2E2BA");
+                drawMiniStar(ctx, cx - 48, headY + 12, 6, "#D6E2E9");
+            }
+
+            // 腳邊小寵物（貓咪或小狗）
+            if (/貓|狗|動物|寵物/.test(allKeywords)) {
+                const px = cx - 54;
+                const py = hipY + 28;
+                ctx.fillStyle = "#FFFFFF";
+                ctx.beginPath();
+                ctx.arc(px, py, 11, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                // 尖耳朵
+                ctx.beginPath();
+                ctx.moveTo(px - 9, py - 6);
+                ctx.lineTo(px - 10, py - 17);
+                ctx.lineTo(px - 2, py - 10);
+                ctx.moveTo(px + 9, py - 6);
+                ctx.lineTo(px + 10, py - 17);
+                ctx.lineTo(px + 2, py - 10);
+                ctx.stroke();
+                // 貓咪小眼與鬍鬚
+                ctx.fillStyle = "#22201E";
+                ctx.beginPath();
+                ctx.arc(px - 4, py - 1, 1.5, 0, Math.PI * 2);
+                ctx.arc(px + 4, py - 1, 1.5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // 8. 底部虛線分隔與自我介紹文字排版框
+            ctx.strokeStyle = "#A1A1AA";
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(28, 282);
+            ctx.lineTo(W - 28, 282);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // 繪製自我介紹文字（自動換行居中）
+            const intro = resultText.value.trim() || "我是獨一無二的探索者！";
+            ctx.fillStyle = "#22201E";
+            ctx.font = "bold 17px 'Noto Sans TC', sans-serif";
+            ctx.textAlign = "center";
+            wrapCanvasText(ctx, intro, W / 2, 318, W - 64, 28);
+
+            // 底部小浮水印
+            ctx.fillStyle = "#78716C";
+            ctx.font = "500 11px 'Noto Sans TC', sans-serif";
+            ctx.fillText("周哈里窗 · 56 個特質自我探索卡", W / 2, H - 24);
+        }
+
+        // Canvas 輔助函式：圓角矩形
+        function roundRect(ctx, x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.arcTo(x + w, y, x + w, y + h, r);
+            ctx.arcTo(x + w, y + h, x, y + h, r);
+            ctx.arcTo(x, y + h, x, y, r);
+            ctx.arcTo(x, y, x + w, y, r);
+            ctx.closePath();
+        }
+
+        // Canvas 輔助函式：手繪小星星
+        function drawMiniStar(ctx, cx, cy, r, fill) {
+            ctx.save();
+            ctx.fillStyle = fill;
+            ctx.beginPath();
+            for (let i = 0; i < 5; i++) {
+                const outerAngle = (i * 72 - 90) * Math.PI / 180;
+                const innerAngle = ((i * 72 + 36) - 90) * Math.PI / 180;
+                if (i === 0) ctx.moveTo(cx + r * Math.cos(outerAngle), cy + r * Math.sin(outerAngle));
+                else ctx.lineTo(cx + r * Math.cos(outerAngle), cy + r * Math.sin(outerAngle));
+                ctx.lineTo(cx + (r * 0.45) * Math.cos(innerAngle), cy + (r * 0.45) * Math.sin(innerAngle));
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        // Canvas 輔助函式：中文自動換行
+        function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+            const chars = text.split("");
+            let line = "";
+            const lines = [];
+            for (let i = 0; i < chars.length; i++) {
+                const testLine = line + chars[i];
+                if (ctx.measureText(testLine).width > maxWidth && i > 0) {
+                    lines.push(line);
+                    line = chars[i];
+                } else {
+                    line = testLine;
+                }
+            }
+            lines.push(line);
+            lines.slice(0, 4).forEach((l, idx) => {
+                ctx.fillText(l, x, y + idx * lineHeight);
+            });
+        }
+
+        // 更新字數小提示
+        function updateCharBadge() {
+            const len = resultText.value.trim().length;
+            if (len === 0) {
+                charCountBadge.textContent = "目標約 30 字";
+            } else {
+                charCountBadge.textContent = `目前 ${len} 字`;
+            }
+        }
+
+        // 呼叫 Gemini API 生成約 30 字的通順自我介紹（含指數退避重試與離線備援）
+        async function generateSelfIntro(isRegenerate = false) {
+            if (state.selectedIndices.length < MIN_TRAITS || state.isGenerating) return;
+
+            state.isGenerating = true;
+            loadingOverlay.classList.remove("hidden");
+            generateBtn.disabled = true;
+
+            const chosenTraits = state.selectedIndices.map(idx => {
+                const t = JOHARI_56[idx];
+                return `${t.word}（${t.desc}）`;
+            });
+            const identity = identityInput.value.trim();
+            const pendingNoun = nounInput.value.trim();
+            if (pendingNoun) {
+                addNounsFromText(pendingNoun);
+                nounInput.value = "";
+            }
+            const nounsList = [...state.nouns];
+            const extraNote = noteInput.value.trim();
+
+            const prompt = `你是一位引導國小三到六年級資優班學生的老師。請根據以下學生挑選的「周哈里窗特質」與「個人名詞線索」，幫他／她寫一句第一人稱、自然通順的繁體中文自我介紹短句。
+
+【學生挑選的周哈里窗特質（3～5個）】：
+${chosenTraits.join("、")}
+
+【基本稱呼或身分】：
+${identity || "未特別指定"}
+
+【喜歡的事物或個人名詞】：
+${nounsList.length > 0 ? nounsList.join("、") : "未特別指定"}
+
+【學生補充的一句話】：
+${extraNote || "無"}
+${isRegenerate ? "（請換一種不同的句型結構來表達！）" : ""}
+
+【嚴格撰寫規則】：
+1. 字數必須精準控制在「25 到 35 個繁體中文字（含標點符號）」之間，簡短好念、一兩句話即可。
+2. 絕對不要只是把形容詞像清單一樣排在一起，要把特質自然融入身分與喜歡的名詞中。
+3. 語氣真誠自然、符合台灣國小中高年級學生口吻。
+4. 只輸出自我介紹本文，不要加任何標題、引號或字數說明。`;
+
+            try {
+                const apiKey = "";
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+                const payload = {
+                    contents: [{ parts: [{ text: prompt }] }],
+                    generationConfig: {
+                        temperature: isRegenerate ? 0.9 : 0.7,
+                        maxOutputTokens: 150
+                    }
+                };
+
+                let response = null;
+                const delays = [1000, 2000, 4000];
+                for (let attempt = 0; attempt <= delays.length; attempt++) {
+                    response = await fetch(apiUrl, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(payload)
+                    });
+                    if (response.ok || attempt === delays.length) break;
+                    await new Promise(res => setTimeout(res, delays[attempt]));
+                }
+
+                if (!response || !response.ok) {
+                    throw new Error("API 回應異常");
+                }
+
+                const data = await response.json();
+                const generated = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+
+                if (!generated) {
+                    throw new Error("未取得生成內容");
+                }
+
+                resultText.value = generated.replace(/^["「]|["」]$/g, "");
+                resultActions.classList.remove("hidden");
+                updateCharBadge();
+            } catch (err) {
+                // 離線或無 API Key 時的智慧備援句型（精煉約 30 字，支援換一種說法輪替）
+                state.fallbackSeed += 1;
+                resultText.value = buildFallbackIntro(
+                    state.selectedIndices.map(i => JOHARI_56[i].word),
+                    identity,
+                    nounsList,
+                    extraNote,
+                    state.fallbackSeed
+                );
+                resultActions.classList.remove("hidden");
+                updateCharBadge();
+            } finally {
+                state.isGenerating = false;
+                loadingOverlay.classList.add("hidden");
+                generateBtn.disabled = state.selectedIndices.length < MIN_TRAITS;
+            }
+        }
+
+        // 本地端智慧 30 字左右備援句型組裝器
+        function buildFallbackIntro(words, identity, nouns, note, seed) {
+            const cleanWords = words.map(w => w.replace(/的$/, ""));
+            const w1 = cleanWords[0] || "好奇";
+            const w2 = cleanWords[1] || "友善";
+            const w3 = cleanWords[2] || "細心";
+            const idStr = identity ? `的${identity}` : "的小孩";
+            const nounStr = nouns.length > 0 ? nouns.slice(0, 2).join("和") : "探索新事物";
+            const extraStr = note ? `，${note}` : "";
+
+            const templates = [
+                `大家好！我是喜歡${nounStr}${idStr}，既${w1}又${w2}，做事也很${w3}${extraStr}！`,
+                `嗨！我是一個${w1}、${w2}又${w3}${idStr}，平常最愛${nounStr}${extraStr}，請多指教！`,
+                `你好！身為一個愛${nounStr}${idStr}，我習慣用${w1}與${w3}的態度面對挑戰，也很${w2}喔！`
+            ];
+
+            return templates[seed % templates.length];
+        }
+
+        // 事件綁定：分類切換
+        document.querySelectorAll(".cat-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll(".cat-btn").forEach(b => {
+                    b.classList.remove("active", "bg-[#22201E]", "text-white");
+                    const cat = b.dataset.cat;
+                    if (cat === "all") b.classList.add("bg-white", "text-[#22201E]");
+                });
+                btn.classList.add("active", "bg-[#22201E]", "text-white");
+                btn.classList.remove("bg-white", "text-[#22201E]");
+                state.activeCategory = btn.dataset.cat;
+                renderGrid();
+            });
+        });
+
+        // 事件綁定：關鍵字搜尋
+        searchInput.addEventListener("input", () => {
+            state.searchQuery = searchInput.value;
+            clearSearchBtn.classList.toggle("hidden", !state.searchQuery);
+            renderGrid();
+        });
+        clearSearchBtn.addEventListener("click", () => {
+            searchInput.value = "";
+            state.searchQuery = "";
+            clearSearchBtn.classList.add("hidden");
+            renderGrid();
+        });
+
+        // 事件綁定：重選特質
+        resetTraitsBtn.addEventListener("click", () => {
+            if (state.selectedIndices.length === 0) return;
+            state.selectedIndices = [];
+            updateSelectionUI();
+            renderGrid();
+            showToast("已清空所選特質，請重新挑選 3～5 個！");
+        });
+
+        // 事件綁定：快速身分點選
+        document.querySelectorAll(".quick-id").forEach(btn => {
+            btn.addEventListener("click", () => {
+                identityInput.value = btn.dataset.idval;
+            });
+        });
+
+        // 事件綁定：個人名詞新增與預設標籤
+        addNounBtn.addEventListener("click", () => {
+            const val = nounInput.value.trim();
+            if (!val) return;
+            addNounsFromText(val);
+            nounInput.value = "";
+        });
+        nounInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                addNounBtn.click();
+            }
+        });
+        document.querySelectorAll(".preset-noun").forEach(btn => {
+            btn.addEventListener("click", () => {
+                addNounsFromText(btn.dataset.noun);
+            });
+        });
+
+        // 監聽結果框手動編輯更新字數
+        resultText.addEventListener("input", updateCharBadge);
+
+        // 生成與重新潤飾
+        generateBtn.addEventListener("click", () => generateSelfIntro(false));
+        regenerateBtn.addEventListener("click", () => generateSelfIntro(true));
+
+        // 語音朗讀練習（Web Speech API）
+        speakBtn.addEventListener("click", () => {
+            const text = resultText.value.trim();
+            if (!text) return;
+            if (!("speechSynthesis" in window)) {
+                showToast("目前的瀏覽器不支援語音朗讀功能喔！");
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = "zh-TW";
+            utterance.rate = 0.96;
+            utterance.pitch = 1.05;
+            window.speechSynthesis.speak(utterance);
+            showToast("🔊 正在朗讀你的自我介紹⋯⋯");
+        });
+
+        // 複製文字（相容 iframe 環境）
+        copyBtn.addEventListener("click", () => {
+            const text = resultText.value.trim();
+            if (!text) return;
+            resultText.select();
+            resultText.setSelectionRange(0, 99999);
+            try {
+                document.execCommand("copy");
+                showToast("📋 已複製自我介紹文字！");
+            } catch (e) {
+                showToast("請手動選取文字框內容進行複製");
+            }
+            window.getSelection()?.removeAllRanges();
+        });
+
+        // 下載專屬火柴人圖卡 (PNG)
+        downloadAvatarBtn.addEventListener("click", () => {
+            try {
+                const dataUrl = avatarCanvas.toDataURL("image/png");
+                const link = document.createElement("a");
+                link.download = "我的周哈里窗火柴人自介卡.png";
+                link.href = dataUrl;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                showToast("⬇️ 已下載你的專屬火柴人圖卡！");
+            } catch (e) {
+                showToast("下載失敗，請長按或右鍵儲存圖片");
+            }
+        });
+
+        // 初始化畫面
+        renderGrid();
+        updateSelectionUI();
+    </script>
+</body>
+</html>
